@@ -860,7 +860,105 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-  </style>
+  
+  .section-badge.weather {
+    background: rgba(2, 136, 209, 0.14);
+    color: #0277BD;
+  }
+  [data-theme="dark"] .section-badge.weather {
+    background: rgba(41, 182, 246, 0.2);
+    color: #81D4FA;
+  }
+  .section-badge.chemical {
+    background: rgba(123, 31, 162, 0.13);
+    color: #6A1B9A;
+  }
+  [data-theme="dark"] .section-badge.chemical {
+    background: rgba(186, 104, 200, 0.2);
+    color: #E1BEE7;
+  }
+  .voice-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--primary);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .voice-btn.listening {
+    background: #D32F2F;
+    color: #FFFFFF;
+    border-color: #D32F2F;
+    animation: pulseMic 1s infinite;
+  }
+  @keyframes pulseMic {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  .tank-calc-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .tank-calc-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tank-calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tank-calc-grid label {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .tank-calc-grid select,
+  .tank-calc-grid input {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--input-bg, rgba(255,255,255,0.85));
+    color: var(--text-primary);
+    font-size: 12px;
+  }
+  [data-theme="dark"] .tank-calc-grid select,
+  [data-theme="dark"] .tank-calc-grid input {
+    background: rgba(12, 24, 15, 0.9);
+    color: #F0FDF4;
+  }
+  .tank-calc-result {
+    background: rgba(46, 125, 50, 0.12);
+    border-left: 3px solid var(--primary);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+</style>
 </head>
 <body>
 
@@ -948,6 +1046,14 @@
           <button class="chip" onclick="toggleContext('soil', 'Loamy', this)" id="chip-loamy">Loamy</button>
           <button class="chip" onclick="toggleContext('soil', 'Sandy', this)" id="chip-sandy">Sandy</button>
         </div>
+
+        <div class="chip-row">
+          <span class="chip-row-label" id="lbl-weather-title">Weather:</span>
+          <button class="chip" onclick="toggleContext('weather', 'Hot & Dry', this)" id="chip-hot">☀️ Hot/Dry</button>
+          <button class="chip" onclick="toggleContext('weather', 'Heavy Rain', this)" id="chip-rain">🌧️ Heavy Rain</button>
+          <button class="chip" onclick="toggleContext('weather', 'Humid & Cloudy', this)" id="chip-humid">☁️ Humid</button>
+          <button class="chip" onclick="toggleContext('weather', 'Cold & Frost', this)" id="chip-cold">❄️ Cold/Frost</button>
+        </div>
       </div>
 
       <!-- 4 One-Tap Quick Questions -->
@@ -970,6 +1076,14 @@
             <h5 id="q3-title">Mandi Price & MSP</h5>
             <p id="q3-sub">Market rates in ₹/quintal</p>
           </div>
+          <div class="quick-card" onclick="sendQuick(4)">
+            <h5 id="q4-title">🌦️ Crop Weather</h5>
+            <p id="q4-sub">Temp, rain & climate risk</p>
+          </div>
+          <div class="quick-card" onclick="sendQuick(5)">
+            <h5 id="q5-title">🧴 Chemicals & Dose</h5>
+            <p id="q5-sub">Exact chemical names & ml/L</p>
+          </div>
         </div>
       </div>
 
@@ -978,7 +1092,7 @@
         <div class="chat-row ai">
           <div class="chat-bubble" id="welcome-msg-bubble">
             <strong>Namaste Farmer! 🌾</strong><br>
-            I am <strong>AgriMind</strong>, your standalone AI agriculture assistant. Ask any question regarding Indian crops, sowing schedules, fertilizers, pesticides, or mandi prices.<br><br>
+            I am <strong>AgriMind</strong>, your AI agriculture expert. <strong>Please ask only farming-related questions</strong> — crop weather conditions, chemical/pesticide names &amp; dosages, NPK fertilizers, soil health, irrigation, or mandi prices.<br><br>
             <em>All queries remain private and in-memory during this active session.</em>
           </div>
           <div class="chat-time">Just now</div>
@@ -1007,6 +1121,32 @@
           <div class="season-tab" onclick="setSeasonFilter('Zaid', this)" id="tab-zaid">Zaid</div>
         </div>
 
+        <!-- Interactive Spray Tank Chemical Calculator -->
+        <div class="tank-calc-card">
+          <div class="tank-calc-title">
+            <span>🧴 Spray Tank Chemical Calculator</span>
+            <span style="font-size:10px; font-weight:600; color:var(--text-muted);">Quick Dose Helper</span>
+          </div>
+          <div class="tank-calc-grid">
+            <div>
+              <label for="tank-size">Sprayer Tank Size (Liters)</label>
+              <select id="tank-size" onchange="calcTankChemical()">
+                <option value="15" selected>15 L (Knapsack)</option>
+                <option value="16">16 L (Battery Sprayer)</option>
+                <option value="20">20 L (Large Sprayer)</option>
+                <option value="200">200 L (1 Acre Drum)</option>
+              </select>
+            </div>
+            <div>
+              <label for="chem-dose">Chemical Dose (ml or g / Liter)</label>
+              <input type="number" id="chem-dose" value="1.5" step="0.1" min="0.1" oninput="calcTankChemical()">
+            </div>
+          </div>
+          <div class="tank-calc-result" id="tank-calc-result">
+            Mix 22.5 ml (or g) of chemical in 15 L water (~150–200 L/acre needed).
+          </div>
+        </div>
+
         <div id="crop-list-container">
           <!-- Rendered by JS -->
         </div>
@@ -1015,7 +1155,8 @@
 
     <!-- Input Bar -->
     <div class="input-bar" id="input-bar">
-      <input type="text" id="user-input" placeholder="Ask crop advice, disease medicine, NPK..." onkeypress="handleKeyPress(event)">
+      <input type="text" id="user-input" placeholder="Ask farming questions only (crops, weather, chemicals, NPK)..." onkeypress="handleKeyPress(event)">
+      <button class="voice-btn" id="voice-btn" onclick="toggleVoiceInput()" title="Speak Farming Question">🎤</button>
       <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
     </div>
 
@@ -1128,6 +1269,7 @@
       contextDesc: "No GPS used. Tap season or soil to personalize answers:",
       seasonTitle: "Season:",
       soilTitle: "Soil:",
+      weatherTitle: "Weather:",
       clear: "Clear",
       quickTitle: "⚡ One-Tap Quick Questions",
       inputPlaceholder: "Ask crop advice, disease medicine, NPK...",
@@ -1143,7 +1285,9 @@
         { title: "Best Crops", sub: "Season & weather suitability", prompt: "Best crops for this season & weather in India" },
         { title: "Fertilizers & NPK", sub: "Dosage & schedule guide", prompt: "Recommended fertilizers & NPK schedule for current crops" },
         { title: "Crop Diseases", sub: "Medicine & pesticide guide", prompt: "Common crop diseases and safe pesticide/medicine guide" },
-        { title: "Mandi Price & MSP", sub: "Market rates in ₹/quintal", prompt: "Expected mandi market price and official MSP range in ₹ per quintal" }
+        { title: "Mandi Price & MSP", sub: "Market rates in ₹/quintal", prompt: "Expected mandi market price and official MSP range in ₹ per quintal" },
+        { title: "🌦️ Crop Weather", sub: "Temp, rain & climate risk", prompt: "What are the ideal weather conditions, temperature, and rainfall for major Indian crops?" },
+        { title: "🧴 Chemicals & Dose", sub: "Exact chemical names & ml/L", prompt: "List exact agricultural chemical names, fungicides, and insecticides with safe dosage per liter" }
       ]
     },
     kn: {
@@ -1156,6 +1300,7 @@
       contextDesc: "GPS ಅಗತ್ಯವಿಲ್ಲ. ಉತ್ತಮ ಉತ್ತರದ ಸಲುವಾಗಿ ಋತು ಅಥವಾ ಮಣ್ಣನ್ನು ಆಯ್ಕೆಮಾಡಿ:",
       seasonTitle: "ಋತು:",
       soilTitle: "ಮಣ್ಣು:",
+      weatherTitle: "ಹವಾಮಾನ:",
       clear: "ತೆರವು",
       quickTitle: "⚡ ಒಂದು ಟ್ಯಾಪ್ ತ್ವರಿತ ಪ್ರಶ್ನೆಗಳು",
       inputPlaceholder: "ಬೆಳೆ ಸಲಹೆ, ರೋಗ ನಿವಾರಣೆ, ರಸಗೊಬ್ಬರದ ಬಗ್ಗೆ ಕೇಳಿ...",
@@ -1171,7 +1316,9 @@
         { title: "ಉತ್ತಮ ಬೆಳೆಗಳು", sub: "ಋತು ಮತ್ತು ಹವಾಮಾನಕ್ಕೆ ಸೂಕ್ತ", prompt: "ಈ ಋತುವಿನಲ್ಲಿ ಮತ್ತು ಹವಾಮಾನದಲ್ಲಿ ಬೆಳೆಯಲು ಸೂಕ್ತವಾದ ಬೆಳೆಗಳು ಯಾವುವು?" },
         { title: "ಗೊಬ್ಬರ & NPK", sub: "ರಸಗೊಬ್ಬರ ಪ್ರಮಾಣ ಮತ್ತು ಬಳಕೆ", prompt: "ಬೆಳೆಗಳಿಗೆ ಶಿಫಾರಸು ಮಾಡಿದ ರಸಗೊಬ್ಬರ ಪ್ರಮಾಣ ಮತ್ತು NPK ವೇಳಾಪಟ್ಟಿ ತಿಳಿಸಿ" },
         { title: "ಬೆಳೆ ರೋಗಗಳು", sub: "ಕೀಟನಾಶಕ ಔಷಧ ಮಾರ್ಗದರ್ಶಿ", prompt: "ಮುಖ್ಯ ಬೆಳೆ ರೋಗಗಳು ಮತ್ತು ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ (KVK) ಆಧಾರಿತ ಔಷಧೋಪಚಾರ ತಿಳಿಸಿ" },
-        { title: "ಮಂಡಿ ಬೆಲೆ & MSP", sub: "ಕ್ವಿಂಟಲ್‌ಗೆ ಮಾರುಕಟ್ಟೆ ದರ", prompt: "ಕ್ವಿಂಟಲ್‌ಗೆ ನಿರೀಕ್ಷಿತ ಮಂಡಿ ಮಾರುಕಟ್ಟೆ ದರ ಮತ್ತು ಸರ್ಕಾರದ ಬೆಂಬಲ ಬೆಲೆ (MSP) ವಿವರ" }
+        { title: "ಮಂಡಿ ಬೆಲೆ & MSP", sub: "ಕ್ವಿಂಟಲ್‌ಗೆ ಮಾರುಕಟ್ಟೆ ದರ", prompt: "ಕ್ವಿಂಟಲ್‌ಗೆ ನಿರೀಕ್ಷಿತ ಮಂಡಿ ಮಾರುಕಟ್ಟೆ ದರ ಮತ್ತು ಸರ್ಕಾರದ ಬೆಂಬಲ ಬೆಲೆ (MSP) ವಿವರ" },
+        { title: "🌦️ ಬೆಳೆ ಹವಾಮಾನ", sub: "ತಾಪಮಾನ ಮತ್ತು ಮಳೆ ಮಾಹಿತಿ", prompt: "ಪ್ರಮುಖ ಬೆಳೆಗಳಿಗೆ ಬೇಕಾದ ಸೂಕ್ತ ಹವಾಮಾನ, ತಾಪಮಾನ ಮತ್ತು ಮಳೆ ಪ್ರಮಾಣ ತಿಳಿಸಿ" },
+        { title: "🧴 ರಾಸಾಯನಿಕ ಔಷಧ", sub: "ನಿಖರ ಔಷಧ ಹೆಸರು ಮತ್ತು ಪ್ರಮಾಣ", prompt: "ಪ್ರಮುಖ ಕೀಟ ಮತ್ತು ರೋಗಗಳಿಗೆ ನಿಖರ ರಾಸಾಯನಿಕ ಔಷಧ ಹೆಸರು ಮತ್ತು ಪ್ರಮಾಣ (ml/L) ತಿಳಿಸಿ" }
       ]
     },
     te: {
@@ -1184,6 +1331,7 @@
       contextDesc: "GPS వాడము. మెరుగైన సమాధానాల కోసం సీజన్ లేదా నేల రకాన్ని ఎంచుకోండి:",
       seasonTitle: "సీజన్:",
       soilTitle: "నేల:",
+      weatherTitle: "వాతావరణం:",
       clear: "క్లియర్",
       quickTitle: "⚡ ఒక్క ట్యాప్‌తో ప్రశ్నలు",
       inputPlaceholder: "పంట సలహాలు, తెగుళ్ళ మందులు, ఎరువుల వివరాలు అడగండి...",
@@ -1240,6 +1388,7 @@
       contextDesc: "GPS ആവശ്യമില്ല. കൃത്യമായ ഉത്തരങ്ങൾക്ക് സീസണോ മണ്ണോ തിരഞ്ഞെടുക്കുക:",
       seasonTitle: "സീസൺ:",
       soilTitle: "മണ്ണ്:",
+      weatherTitle: "കാലാവസ്ഥ:",
       clear: "മായ്ക്കുക",
       quickTitle: "⚡ പെട്ടെന്നുള്ള ചോദ്യങ്ങൾ",
       inputPlaceholder: "വിള ഉപദേശം, രോഗ പ്രതിവിധി, വളങ്ങൾ എന്നിവ ചോദിക്കൂ...",
@@ -1268,6 +1417,7 @@
       contextDesc: "GPS की जरूरत नहीं। सटीक उत्तर के लिए मौसम या मिट्टी चुनें:",
       seasonTitle: "मौसम:",
       soilTitle: "मिट्टी:",
+      weatherTitle: "मौसम:",
       clear: "साफ़ करें",
       quickTitle: "⚡ एक-टैप त्वरित प्रश्न",
       inputPlaceholder: "फसल सलाह, रोग दवा, खाद-उर्वरक के बारे में पूछें...",
@@ -1298,7 +1448,9 @@
     "npk": "NPK 120:60:40 kg/ha + Zinc Sulphate (25 kg/ha)",
     "diseases": "Blast, Bacterial Leaf Blight, Sheath Blight, Stem Borer",
     "price": "₹2,300 – ₹2,800 / quintal (MSP ~₹2,300)",
-    "prompt": "What is the complete cultivation schedule, NPK fertilizer split, blast disease management, and expected mandi price for Rice / Paddy?"
+    "prompt": "What is the complete cultivation schedule, NPK fertilizer split, blast disease management, and expected mandi price for Rice / Paddy?",
+    "weather": "20°C–35°C | Rainfall: 1000–1500mm | High humidity (70–85%); avoid water stress at flowering",
+    "chemicals": "Tricyclazole 75% WP (0.6 g/L, Blast) • Cartap Hydrochloride 50% SP (1 g/L, Stem Borer) • Pretilachlor 50% EC (2 ml/L, Pre-emergence herbicide)"
   },
   {
     "name": "Maize / Corn",
@@ -1309,7 +1461,9 @@
     "npk": "NPK 120:60:40 kg/ha (apply Nitrogen in 3 splits)",
     "diseases": "Fall Armyworm (FAW), Turcicum Leaf Blight, Stalk Rot",
     "price": "₹1,950 – ₹2,400 / quintal (MSP ~₹2,225)",
-    "prompt": "How to manage Fall Armyworm in Maize and optimal fertilizer schedule for maximum yield?"
+    "prompt": "How to manage Fall Armyworm in Maize and optimal fertilizer schedule for maximum yield?",
+    "weather": "21°C–30°C | Rainfall: 500–800mm | Sensitive to waterlogging and frost at tasseling",
+    "chemicals": "Emamectin Benzoate 5% SG (0.4 g/L, Fall Armyworm) • Atrazine 50% WP (2 g/L, Weed control) • Mancozeb 75% WP (2.5 g/L, Leaf Blight)"
   },
   {
     "name": "Cotton",
@@ -1320,7 +1474,9 @@
     "npk": "NPK 100:50:50 kg/ha + Foliar spray of Magnesium Sulphate",
     "diseases": "Pink Bollworm, Whitefly, Bacterial Blight, Leaf Curl Virus",
     "price": "₹6,800 – ₹7,800 / quintal (Long Staple MSP ~₹7,521)",
-    "prompt": "Provide an effective pesticide guide for Pink Bollworm in Cotton and fertilizer schedule for black soil."
+    "prompt": "Provide an effective pesticide guide for Pink Bollworm in Cotton and fertilizer schedule for black soil.",
+    "weather": "21°C–32°C | Rainfall: 600–1000mm | Requires 200 frost-free sunny days; dry weather at boll bursting",
+    "chemicals": "Profenofos 50% EC (2 ml/L, Pink Bollworm) • Diafenthiuron 50% WP (1 g/L, Whitefly) • Pendimethalin 30% EC (3 ml/L, Pre-emergence)"
   },
   {
     "name": "Soybean",
@@ -1331,7 +1487,9 @@
     "npk": "NPK 20:60:40:20 (N:P:K:S) kg/ha + Rhizobium seed inoculation",
     "diseases": "Yellow Mosaic Virus (YMV), Pod Blight, Stem Fly, Girdle Beetle",
     "price": "₹4,500 – ₹5,200 / quintal (MSP ~₹4,892)",
-    "prompt": "What seed treatment and weedicides are recommended for Soybean during Kharif planting?"
+    "prompt": "What seed treatment and weedicides are recommended for Soybean during Kharif planting?",
+    "weather": "26°C–30°C | Rainfall: 600–750mm | Warm & moist growth; dry spell during pod maturity",
+    "chemicals": "Thiamethoxam 12.6% + Lambda-Cyhalothrin 9.5% ZC (0.5 ml/L, Girdle Beetle) • Imazethapyr 10% SL (2 ml/L, Weed) • Hexaconazole 5% EC (2 ml/L, Rust)"
   },
   {
     "name": "Groundnut / Peanut",
@@ -1342,7 +1500,9 @@
     "npk": "NPK 20:40:40 kg/ha + Gypsum (400 kg/ha) at pegging stage",
     "diseases": "Tikka Disease (Leaf Spot), Rust, Collar Rot, White Grub",
     "price": "₹6,200 – ₹7,200 / quintal (MSP ~₹6,783)",
-    "prompt": "Why is Gypsum crucial for Groundnut and how to control Tikka leaf spot disease?"
+    "prompt": "Why is Gypsum crucial for Groundnut and how to control Tikka leaf spot disease?",
+    "weather": "25°C–30°C | Rainfall: 500–700mm | Warm sunny climate; excess rain at harvest causes pod sprouting",
+    "chemicals": "Tebuconazole 25.9% EC (1 ml/L, Tikka Leaf Spot) • Imidacloprid 17.8% SL (0.5 ml/L, Aphids/Thrips) • Carbendazim 50% WP (2 g/kg seed)"
   },
   {
     "name": "Bajra / Pearl Millet",
@@ -1353,7 +1513,9 @@
     "npk": "NPK 80:40:40 kg/ha (apply 50% N + full P & K basal)",
     "diseases": "Downy Mildew (Green Ear), Ergot, Smut, Shoot Fly",
     "price": "₹2,350 – ₹2,750 / quintal (MSP ~₹2,625)",
-    "prompt": "What are the drought management and disease control practices for Bajra?"
+    "prompt": "What are the drought management and disease control practices for Bajra?",
+    "weather": "25°C–35°C | Rainfall: 350–500mm | Highly drought & heat tolerant; avoid heavy rain during flowering",
+    "chemicals": "Metalaxyl 35% WS (6 g/kg seed, Downy Mildew) • Mancozeb 75% WP (2.5 g/L, Ergot) • Chlorpyrifos 20% EC (2 ml/L, Shoot Fly)"
   },
   {
     "name": "Pigeon Pea / Tur / Arhar",
@@ -1364,7 +1526,9 @@
     "npk": "NPK 20:50:20 kg/ha + Rhizobium culture + 20 kg Sulphur",
     "diseases": "Fusarium Wilt, Sterility Mosaic Disease, Pod Borer, Pod Fly",
     "price": "₹7,200 – ₹8,200 / quintal (MSP ~₹7,550)",
-    "prompt": "How to manage Sterility Mosaic Disease and Pod Borer in Arhar / Tur?"
+    "prompt": "How to manage Sterility Mosaic Disease and Pod Borer in Arhar / Tur?",
+    "weather": "20°C–35°C | Rainfall: 600–800mm | Moist vegetative phase, dry sunny winter for podding; frost-sensitive",
+    "chemicals": "Chlorantraniliprole 18.5% SC (0.3 ml/L, Pod Borer) • Carbendazim 50% WP (2 g/L, Wilt/Blight) • Pendimethalin 30% EC (3 ml/L)"
   },
   {
     "name": "Wheat",
@@ -1375,7 +1539,9 @@
     "npk": "NPK 120:60:40 kg/ha (1/2 N + full P & K basal; N top-dress at CRI & tillering)",
     "diseases": "Yellow / Brown Rust, Loose Smut, Karnal Bunt, Aphids",
     "price": "₹2,350 – ₹2,600 / quintal (MSP ~₹2,425)",
-    "prompt": "What is the irrigation schedule and NPK fertilizer recommendation for Wheat across growth stages?"
+    "prompt": "What is the irrigation schedule and NPK fertilizer recommendation for Wheat across growth stages?",
+    "weather": "15°C–22°C | Rainfall: 300–450mm | Cool winter tillering; warm dry weather (25°C) at grain ripening",
+    "chemicals": "Propiconazole 25% EC (1 ml/L, Yellow/Brown Rust) • Sulfosulfuron 75% WG (13.5 g/acre, Phalaris minor weed) • Imidacloprid 17.8% SL (0.4 ml/L, Aphids)"
   },
   {
     "name": "Mustard / Rapeseed",
@@ -1386,7 +1552,9 @@
     "npk": "NPK 80:40:40 kg/ha + 20–25 kg/ha elemental Sulphur",
     "diseases": "White Rust, Alternaria Blight, Downy Mildew, Mustard Aphids",
     "price": "₹5,400 – ₹6,100 / quintal (MSP ~₹5,650)",
-    "prompt": "How to control Mustard Aphids (चेपा) and increase oil content with Sulphur?"
+    "prompt": "How to control Mustard Aphids (चेपा) and increase oil content with Sulphur?",
+    "weather": "10°C–25°C | Rainfall: 250–400mm | Cool dry winter; cloudy humid weather triggers Aphids & White Rust",
+    "chemicals": "Dimethoate 30% EC (1.5 ml/L, Mustard Aphid) • Metalaxyl 8% + Mancozeb 64% WP (2 g/L, White Rust) • Oxyfluorfen 23.5% EC (1 ml/L)"
   },
   {
     "name": "Chickpea / Bengal Gram",
@@ -1397,7 +1565,9 @@
     "npk": "NPK 20:50:20 kg/ha + 20 kg Sulphur + Trichoderma seed treatment",
     "diseases": "Fusarium Wilt, Collar Rot, Ascochyta Blight, Pod Borer (Helicoverpa)",
     "price": "₹5,400 – ₹6,200 / quintal (MSP ~₹5,440)",
-    "prompt": "What is the best IPM practice for Pod Borer in Chickpea and seed treatment for wilt?"
+    "prompt": "What is the best IPM practice for Pod Borer in Chickpea and seed treatment for wilt?",
+    "weather": "15°C–25°C | Rainfall: 300–450mm | Cool dry climate; heavy winter rain or fog increases Ascochyta Blight",
+    "chemicals": "Emamectin Benzoate 5% SG (0.4 g/L, Pod Borer) • Trichoderma viride (5 g/kg seed, Fusarium Wilt) • Captan 50% WP (2 g/L)"
   },
   {
     "name": "Barley",
@@ -1408,7 +1578,9 @@
     "npk": "NPK 60:30:20 kg/ha (for rainfed); NPK 80:40:20 kg/ha (irrigated)",
     "diseases": "Stripe Rust, Covered Smut, Net Blotch, Aphids",
     "price": "₹1,850 – ₹2,200 / quintal (MSP ~₹1,850)",
-    "prompt": "What is the package of practices for malting Barley cultivation?"
+    "prompt": "What is the package of practices for malting Barley cultivation?",
+    "weather": "12°C–22°C | Rainfall: 250–350mm | Tolerates dry cold & mild salinity; avoid lodging winds",
+    "chemicals": "Propiconazole 25% EC (1 ml/L, Stripe Rust) • 2,4-D Sodium Salt 80% WP (1.5 g/L, Broadleaf weeds)"
   },
   {
     "name": "Potato",
@@ -1419,7 +1591,9 @@
     "npk": "NPK 150:100:120 kg/ha + 25 tonnes FYM + earthing up at 30 days",
     "diseases": "Late Blight (Phytophthora), Early Blight, Black Scurf, Potato Tuber Moth",
     "price": "₹1,200 – ₹2,000 / quintal (₹12–₹20/kg)",
-    "prompt": "How to manage Late Blight in Potato and what is the earthing up schedule?"
+    "prompt": "How to manage Late Blight in Potato and what is the earthing up schedule?",
+    "weather": "15°C–22°C | Cool nights (<18°C) needed for tuberization; fog/high humidity triggers Late Blight",
+    "chemicals": "Cymoxanil 8% + Mancozeb 64% WP (2.5 g/L, Late Blight) • Imidacloprid 17.8% SL (0.5 ml/L, Aphids) • Metribuzin 70% WP (1 g/L)"
   },
   {
     "name": "Green Peas",
@@ -1430,7 +1604,9 @@
     "npk": "NPK 25:60:50 kg/ha + Rhizobium leguminosarum inoculation",
     "diseases": "Powdery Mildew, Fusarium Root Rot, Rust, Pod Borer",
     "price": "₹2,500 – ₹4,500 / quintal (Pod stage wholesale)",
-    "prompt": "How to control Powdery Mildew in Green Peas during flowering?"
+    "prompt": "How to control Powdery Mildew in Green Peas during flowering?",
+    "weather": "13°C–22°C | Cool humid winter; frost during pod formation damages tender seeds",
+    "chemicals": "Sulfex / Wettable Sulphur 80% WP (2.5 g/L, Powdery Mildew) • Spinosad 45% SC (0.3 ml/L, Pod Borer)"
   },
   {
     "name": "Onion & Garlic",
@@ -1441,7 +1617,9 @@
     "npk": "NPK 100:50:80 kg/ha + 30 kg Sulphur (critical for pungency and storage)",
     "diseases": "Purple Blotch, Stemphylium Blight, Thrips, Basal Rot",
     "price": "₹1,500 – ₹3,500 / quintal (Onion spot mandi wholesale)",
-    "prompt": "How to manage Thrips and Purple Blotch in Onion and improve storage quality?"
+    "prompt": "How to manage Thrips and Purple Blotch in Onion and improve storage quality?",
+    "weather": "15°C–25°C growth, 25°C–30°C dry weather for bulb curing; excess rain causes Purple Blotch",
+    "chemicals": "Fipronil 5% SC (1.5 ml/L, Thrips) • Mancozeb 75% WP + Tricyclazole (2 g/L, Purple Blotch) • Oxyfluorfen 23.5% EC (1 ml/L)"
   },
   {
     "name": "Tomato",
@@ -1452,7 +1630,9 @@
     "npk": "NPK 150:100:100 kg/ha + 10 tonnes FYM + Boron & Calcium foliar",
     "diseases": "Fruit Borer, Early & Late Blight, Tomato Leaf Curl Virus, Bacterial Wilt",
     "price": "₹1,200 – ₹2,800 / quintal (₹300–₹700 per 25kg crate)",
-    "prompt": "What is the complete tomato spray schedule for fruit borer and leaf curl virus?"
+    "prompt": "What is the complete tomato spray schedule for fruit borer and leaf curl virus?",
+    "weather": "20°C–27°C | Above 35°C causes flower drop; high humidity triggers Early & Late Blight",
+    "chemicals": "Chlorantraniliprole 18.5% SC (0.3 ml/L, Fruit Borer) • Azoxystrobin 18.2% + Difenoconazole 11.4% SC (1 ml/L, Blight) • Acetamiprid 20% SP (0.3 g/L, Whitefly)"
   },
   {
     "name": "Sugarcane",
@@ -1463,7 +1643,9 @@
     "npk": "NPK 250:100:120 kg/ha (apply N in 3-4 splits) + Zinc & Ferrous sulphate",
     "diseases": "Red Rot, Smut, Early Shoot Borer, Top Borer, Pyrilla",
     "price": "FRP ₹340 / quintal (Government Statutory Fair & Remunerative Price)",
-    "prompt": "What is the sett treatment and fertilizer split schedule for Sugarcane?"
+    "prompt": "What is the sett treatment and fertilizer split schedule for Sugarcane?",
+    "weather": "26°C–32°C | Rainfall: 1000–1500mm | Hot humid growth, cool dry ripening boosts sucrose recovery",
+    "chemicals": "Chlorantraniliprole 0.4% GR (4 kg/acre, Early Shoot Borer) • Carbendazim 50% WP (2 g/L sett dip, Red Rot) • Atrazine 50% WP (2 g/L)"
   },
   {
     "name": "Chilli / Green Chilli",
@@ -1474,7 +1656,9 @@
     "npk": "NPK 120:60:60 kg/ha + 10 tonnes FYM + Micronutrient spray",
     "diseases": "Chilli Thrips, Mites (Murda disease), Anthracnose (Die-back), Powdery Mildew",
     "price": "Dry Chilli: ₹16,000 – ₹22,000 / quintal; Green: ₹2,000 – ₹4,000 / quintal",
-    "prompt": "How to control Thrips and Leaf Curl (Murda disease) in Chilli crop?"
+    "prompt": "How to control Thrips and Leaf Curl (Murda disease) in Chilli crop?",
+    "weather": "20°C–30°C | Moderate humidity; dry hot winds increase Thrips/Mites (Murda leaf curl)",
+    "chemicals": "Diafenthiuron 50% WP (1 g/L) or Abamectin 1.9% EC (0.75 ml/L, Mites/Thrips) • Azoxystrobin 23% SC (1 ml/L, Anthracnose)"
   },
   {
     "name": "Watermelon",
@@ -1485,7 +1669,9 @@
     "npk": "NPK 100:60:60 kg/ha + Boron spray at fruit setting",
     "diseases": "Fruit Fly, Downy Mildew, Powdery Mildew, Fusarium Wilt",
     "price": "₹800 – ₹1,500 / quintal (₹8–₹15/kg)",
-    "prompt": "How to protect Watermelon from Fruit Fly and increase fruit sweetness using fertilizer splits?"
+    "prompt": "How to protect Watermelon from Fruit Fly and increase fruit sweetness using fertilizer splits?",
+    "weather": "24°C–32°C | Hot dry sunny weather boosts sugar (Brix); rain during fruiting causes cracking",
+    "chemicals": "Malathion 50% EC (2 ml/L + jaggery bait, Fruit Fly) • Metalaxyl + Mancozeb (2 g/L, Downy Mildew)"
   },
   {
     "name": "Summer Moong",
@@ -1496,7 +1682,9 @@
     "npk": "NPK 15:40:20 kg/ha + Rhizobium and PSB seed treatment",
     "diseases": "Yellow Mosaic Virus, Cercospora Leaf Spot, Pod Borer, Whitefly",
     "price": "₹7,800 – ₹8,800 / quintal (MSP ~₹8,682)",
-    "prompt": "How to control Whitefly and Yellow Mosaic Virus in Summer Moong?"
+    "prompt": "How to control Whitefly and Yellow Mosaic Virus in Summer Moong?",
+    "weather": "25°C–35°C | Warm dry summer; sudden pre-monsoon rain at harvest damages pods",
+    "chemicals": "Thiamethoxam 25% WG (0.3 g/L, Whitefly/Yellow Mosaic) • Emamectin Benzoate 5% SG (0.4 g/L, Pod Borer)"
   },
   {
     "name": "Cucumber",
@@ -1507,19 +1695,75 @@
     "npk": "NPK 75:50:50 kg/ha + 15 tonnes FYM",
     "diseases": "Downy Mildew, Powdery Mildew, Red Pumpkin Beetle, Fruit Fly",
     "price": "₹1,200 – ₹2,200 / quintal",
-    "prompt": "How to manage Fruit Fly and Downy Mildew in summer Cucumber?"
+    "prompt": "How to manage Fruit Fly and Downy Mildew in summer Cucumber?",
+    "weather": "22°C–30°C | Warm & moderately humid; high night humidity causes Downy Mildew",
+    "chemicals": "Cymoxanil + Mancozeb (2.5 g/L, Downy Mildew) • Spinosad 45% SC (0.3 ml/L, Fruit Fly)"
   }
 ];
 
   let currentLang = 'en';
-  let activeContext = { season: null, soil: null };
+  let activeContext = { season: null, soil: null, weather: null };
+  let chatHistory = [];
+  let lastMentionedCrop = null;
+  let speechRec = null;
   let currentSeasonFilter = 'All';
 
   function setLanguage(lang, btn) {
     currentLang = lang;
     document.querySelectorAll('.lang-chip').forEach(c => c.classList.remove('active'));
     btn.classList.add('active');
-    applyTranslations();
+  
+  function calcTankChemical() {
+    const tankEl = document.getElementById('tank-size');
+    const doseEl = document.getElementById('chem-dose');
+    const resEl = document.getElementById('tank-calc-result');
+    if (!tankEl || !doseEl || !resEl) return;
+    const liters = parseFloat(tankEl.value) || 15;
+    const dose = parseFloat(doseEl.value) || 0;
+    const total = (liters * dose).toFixed(1).replace(/\.0$/, '');
+    const tanksPerAcre = Math.max(1, Math.round(180 / liters));
+    resEl.textContent = `Mix ${total} ml (or g) of chemical in ${liters} L water (~${tanksPerAcre} tank${tanksPerAcre > 1 ? 's' : ''}/acre).`;
+  }
+
+  function toggleVoiceInput() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById('voice-btn');
+    if (!SR) {
+      alert('🎤 Voice input is not supported in this browser. Please type your farming question.');
+      return;
+    }
+    if (speechRec) {
+      try { speechRec.stop(); } catch (_) {}
+      speechRec = null;
+      if (btn) btn.classList.remove('listening');
+      return;
+    }
+    const langCodes = { en: 'en-IN', kn: 'kn-IN', te: 'te-IN', ta: 'ta-IN', ml: 'ml-IN', hi: 'hi-IN' };
+    speechRec = new SR();
+    speechRec.lang = langCodes[currentLang] || 'en-IN';
+    speechRec.interimResults = false;
+    speechRec.maxAlternatives = 1;
+    if (btn) btn.classList.add('listening');
+
+    speechRec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      if (transcript) {
+        document.getElementById('user-input').value = transcript;
+        sendMessage();
+      }
+    };
+    speechRec.onerror = () => {
+      if (btn) btn.classList.remove('listening');
+      speechRec = null;
+    };
+    speechRec.onend = () => {
+      if (btn) btn.classList.remove('listening');
+      speechRec = null;
+    };
+    speechRec.start();
+  }
+
+  applyTranslations();
   }
 
   function applyTranslations() {
@@ -1534,6 +1778,7 @@
     document.getElementById('lbl-context-desc').textContent = t.contextDesc;
     document.getElementById('lbl-season-title').textContent = t.seasonTitle;
     document.getElementById('lbl-soil-title').textContent = t.soilTitle;
+    const wLbl = document.getElementById('lbl-weather-title'); if (wLbl && t.weatherTitle) wLbl.textContent = t.weatherTitle;
     document.getElementById('lbl-clear-context').textContent = t.clear;
     document.getElementById('lbl-quick-title').textContent = t.quickTitle;
     document.getElementById('user-input').placeholder = t.inputPlaceholder;
@@ -1553,8 +1798,10 @@
     document.getElementById('chip-sandy').textContent = t.soils.sandy;
 
     t.questions.forEach((q, idx) => {
-      document.getElementById(`q${idx}-title`).textContent = q.title;
-      document.getElementById(`q${idx}-sub`).textContent = q.sub;
+      const qt = document.getElementById(`q${idx}-title`);
+      const qs = document.getElementById(`q${idx}-sub`);
+      if (qt) qt.textContent = q.title;
+      if (qs) qs.textContent = q.sub;
     });
 
     renderCrops();
@@ -1573,7 +1820,7 @@
   }
 
   function clearContext() {
-    activeContext = { season: null, soil: null };
+    activeContext = { season: null, soil: null, weather: null };
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   }
 
@@ -1590,6 +1837,8 @@
         </div>
       `;
       clearContext();
+      chatHistory = [];
+      lastMentionedCrop = null;
       document.getElementById('user-input').value = '';
     }
   }
@@ -1616,7 +1865,11 @@
       const trimmed = line.trim();
       if (!trimmed) return;
 
-      if (/(?:season|sowing|ಋತು|సీజన్|பருவம்|സീസൺ|मौसम)/i.test(trimmed) && (trimmed.startsWith('*') || trimmed.startsWith('(') || trimmed.startsWith('#'))) {
+      if (/(?:weather|climate|temperature|rainfall|ಹವಾಮಾನ|వాతావరణం|வானிலை|കാലാവസ്ഥ|जलवायु)/i.test(trimmed) && (trimmed.startsWith('*') || trimmed.startsWith('(') || trimmed.startsWith('#'))) {
+        html += `<div class="section-badge weather">🌦️ ${clean(trimmed)}</div>`;
+      } else if (/(?:chemical|fungicide|herbicide|insecticide|spray dosage|ರಾಸಾಯನಿಕ|रसायन)/i.test(trimmed) && (trimmed.startsWith('*') || trimmed.startsWith('(') || trimmed.startsWith('#'))) {
+        html += `<div class="section-badge chemical">🧴 ${clean(trimmed)}</div>`;
+      } else if (/(?:season|sowing|ಋತು|సీజన్|பருவம்|സീസൺ|मौसम)/i.test(trimmed) && (trimmed.startsWith('*') || trimmed.startsWith('(') || trimmed.startsWith('#'))) {
         html += `<div class="section-badge">📅 ${clean(trimmed)}</div>`;
       } else if (/(?:fertilizer|nutrient|npk|ಗೊಬ್ಬರ|ఎరువులు|உரங்கள்|വളങ്ങൾ|खाद|उर्वरक)/i.test(trimmed) && (trimmed.startsWith('*') || trimmed.startsWith('(') || trimmed.startsWith('#'))) {
         html += `<div class="section-badge">🧪 ${clean(trimmed)}</div>`;
@@ -1686,6 +1939,55 @@
     return null;
   }
 
+
+  function isNonFarmingQuery(q) {
+    if (!q || q.length < 2) return false;
+    // If it mentions any crop or any agricultural term, it IS farming-related
+    if (matchCropKey(q)) return false;
+    const agriRe = /(farm|agri|crop|seed|soil|sow|plant|harvest|yield|irrigat|drip|sprinkler|canal|borewell|fertilizer|urea|dap|mop|npk|potash|zinc|sulphur|manure|compost|vermicompost|pest|disease|insect|fungus|fungicide|herbicide|weed|pesticide|insecticide|chemical|spray|dose|dosage|weather|climate|rain|monsoon|frost|heat|humidity|temp|season|kharif|rabi|zaid|mandi|msp|quintal|acre|hectare|kvk|pm-kisan|pmfby|kcc|subsidy|tractor|livestock|dairy|cow|buffalo|goat|poultry|fodder|krishi|kisan|rythu|velanmai|ರೈತ|ಕೃಷಿ|ಬೆಳೆ|ಮಣ್ಣು|ಗೊಬ್ಬರ|ರೋಗ|ಔಷಧ|ಹವಾಮಾನ|ಮಳೆ|ಮಂಡಿ|किसान|कृषि|फसल|मिट्टी|खाद|दवा|रसायन|मौसम|सिंचाई|ಮಾರುಕಟ್ಟೆ|రైతు|పంట|విత్తనం|ఎరువు|తెగులు|பயிர்|விவசாயம்|உரம்|மருந்து|കൃഷി|വിള|വളം)/i;
+    if (agriRe.test(q)) return false;
+
+    const nonAgriRe = /(movie|cinema|actor|actress|song|music|lyrics|cricket|ipl|football|fifa|match|score|game|pubg|freefire|bgmi|coding|python|java|javascript|html|css|react|program|software|laptop|iphone|samsung|politics|election|prime minister|president|joke|shayari|love|girlfriend|boyfriend|crush|exam|homework|physics|chemistry homework|algebra|bitcoin|crypto|stock market|nifty|sensex|recipe|biryani|pizza|burger|horoscope|zodiac)/i;
+    return nonAgriRe.test(q);
+  }
+
+  function getNonFarmingRedirect(l) {
+    const msgs = {
+      kn: "🌾 ದಯವಿಟ್ಟು **ಕೃಷಿ ಮತ್ತು ಬೇಸಾಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಪ್ರಶ್ನೆಗಳನ್ನು ಮಾತ್ರ** ಕೇಳಿ!\n\nನಾನು ಬೆಳೆಗಳು, ಬೆಳೆ ಹವಾಮಾನ (ತಾಪಮಾನ/ಮಳೆ), ರಾಸಾಯನಿಕ ಔಷಧಗಳ ಹೆಸರು ಮತ್ತು ಪ್ರಮಾಣ, NPK ಗೊಬ್ಬರ, ನೀರಾವರಿ ಹಾಗೂ ಮಂಡಿ ಬೆಲೆಗಳ ಬಗ್ಗೆ ಮಾತ್ರ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ.",
+      hi: "🌾 कृपया **केवल खेती और कृषि से जुड़े प्रश्न** ही पूछें!\n\nमैं केवल फसलों, फसल के मौसम (तापमान/वर्षा), रासायनिक दवाओं के नाम व मात्रा, NPK खाद, सिंचाई और मंडी भाव के बारे में ही सही जानकारी दे सकता हूँ।",
+      te: "🌾 దయచేసి **వ్యవసాయం మరియు పంటలకు సంబంధించిన ప్రశ్నలు మాత్రమే** అడగండి!\n\nనేను పంటలు, వాతావరణ పరిస్థితులు, రసాయన మందుల పేర్లు & మోతాదు, NPK ఎరువులు మరియు మండి ధరల గురించి మాత్రమే సహాయం చేయగలను.",
+      ta: "🌾 தயவுசெய்து **விவசாயம் மற்றும் பயிர்கள் தொடர்பான கேள்விகளை மட்டும்** கேளுங்கள்!\n\nபயிர்கள், வானிலை, ரசாயன மருந்து பெயர்கள் & அளவு, NPK உரம் மற்றும் சந்தை விலை பற்றி மட்டுமே என்னால் உதவ முடியும்.",
+      ml: "🌾 ദയവായി **കൃഷിയുമായി ബന്ധപ്പെട്ട ചോദ്യങ്ങൾ മാത്രം** ചോദിക്കുക!\n\nവിളകൾ, കാലാവസ്ഥ, രാസ കീടനാശിനികളുടെ പേരും അളവും, NPK വളങ്ങൾ, മണ്ടി വില എന്നിവയെക്കുറിച്ച് മാത്രമേ എനിക്ക് സഹായിക്കാനാകൂ.",
+      en: "🌾 **Please ask only farming and agriculture-related questions!**\n\nI am AgriMind, a dedicated agricultural advisor. I cannot answer general entertainment, coding, sports, or personal questions. Ask me about:\n* Crop **weather conditions** (temperature, rainfall, frost/heat protection)\n* Exact **chemical & pesticide names** with safe dosage (ml/L or g/L)\n* **Fertilizers (NPK)**, soil health, irrigation, and **Mandi prices / MSP**"
+    };
+    return msgs[l] || msgs.en;
+  }
+
+  function getWeatherContextNote(weather, l) {
+    if (!weather) return '';
+    if (weather === 'Hot & Dry') {
+      return l === 'kn'
+        ? '\n* ☀️ **ಪ್ರಸ್ತುತ ಬಿಸಿ/ಒಣ ಹವಾಮಾನ ಸಲಹೆ**: ಬೆಳಿಗ್ಗೆ ಅಥವಾ ಸಂಜೆ ತಂಪಾದ ವೇಳೆಯಲ್ಲಿ ನೀರಾವರಿ ನೀಡಿ, ಮಣ್ಣಿನ ತೇವಾಂಶ ಉಳಿಸಲು ಮಲ್ಚಿಂಗ್ (Mulching) ಬಳಸಿ.'
+        : '\n* ☀️ **Active Weather Alert (Hot & Dry)**: Irrigate during early morning or late evening, apply organic straw mulching to conserve soil moisture, and avoid foliar chemical sprays during peak afternoon heat.';
+    }
+    if (weather === 'Heavy Rain') {
+      return l === 'kn'
+        ? '\n* 🌧️ **ಭಾರಿ ಮಳೆ ಹವಾಮಾನ ಸಲಹೆ**: ಹೊಲದಲ್ಲಿ ನೀರು ನಿಲ್ಲದಂತೆ ಬಸಿಗಾಲುವೆ ನಿರ್ಮಿಸಿ; ಮಳೆ ನಿಂತ ನಂತರ ಶಿಲೀಂಧ್ರನಾಶಕ ಸಿಂಪಡಿಸಿ.'
+        : '\n* 🌧️ **Active Weather Alert (Heavy Rain)**: Clear field drainage channels immediately to prevent root rot; avoid spraying chemicals during rain and apply protective fungicide (Mancozeb/Copper Oxychloride) once rain stops.';
+    }
+    if (weather === 'Humid & Cloudy') {
+      return l === 'kn'
+        ? '\n* ☁️ **ತೇವಾಂಶ/ಮೋಡ ಹವಾಮಾನ ಸಲಹೆ**: ಮೋಡ ಕವಿದ ವಾತಾವರಣದಲ್ಲಿ ಹೇನು ಮತ್ತು ಬೂದಿ ರೋಗ ಹೆಚ್ಚಾಗಬಹುದು — ತಕ್ಷಣ ನಿಗಾ ವಹಿಸಿ.'
+        : '\n* ☁️ **Active Weather Alert (Humid & Cloudy)**: High humidity favors fungal blights, powdery mildew, and sucking pests (aphids/whiteflies). Inspect leaf undersides daily and use sticky traps.';
+    }
+    if (weather === 'Cold & Frost') {
+      return l === 'kn'
+        ? '\n* ❄️ **ಚಳಿ/ಮಂಜು ಹವಾಮಾನ ಸಲಹೆ**: ರಾತ್ರಿ ವೇಳೆ ಹಗುರ ನೀರಾವರಿ ನೀಡಿ ಬೆಳೆಗಳನ್ನು ಹಿಮದಿಂದ ರಕ್ಷಿಸಿ.'
+        : '\n* ❄️ **Active Weather Alert (Cold & Frost)**: Apply light evening irrigation before frost nights to raise soil temperature by 1–2°C, and spray 0.1% Sulphur or Thiourea for frost tolerance.';
+    }
+    return '';
+  }
+
   function getAgriculturalAdvisory(query, activeContext, lang) {
     const q = (query || '').toLowerCase().trim();
     const l = lang || 'en';
@@ -1710,10 +2012,29 @@
       return `Namaste Farmer! 🌾\n\nI am **AgriMind**, your dedicated agricultural expert for Indian farming. Ask any question regarding Indian crops, sowing schedules, fertilizers, pesticides, or mandi prices.\n\n* (1) Season & Sowing Months: Sowing windows for Rabi, Kharif, and Zaid seasons.\n* (2) Fertilizers & Nutrients: Recommended NPK splits and micronutrients.\n* (3) Pest/Disease Medicine: Verified treatments with dosage guidance.\n* (4) Typical Market Price Range: Latest Mandi market prices and MSP in ₹/quintal.\n\nAsk any question about your crop, soil, or market prices!`;
     }
 
-    // 2. Check for Specific Crop Match
-    const cropKey = matchCropKey(q);
+    // 1b. Strict Farming-Only Guardrail
+    if (isNonFarmingQuery(q)) {
+      return getNonFarmingRedirect(l);
+    }
+
+    // 2. Check for Specific Crop Match (or follow-up memory for "this crop / it")
+    let cropKey = matchCropKey(q);
     if (cropKey) {
-      return getCropAdvisory(cropKey, q, l);
+      lastMentionedCrop = cropKey;
+    } else if (lastMentionedCrop && /\b(it|its|this|that|this crop|same crop)\b/i.test(q)) {
+      cropKey = lastMentionedCrop;
+    }
+    if (cropKey) {
+      return getCropAdvisory(cropKey, q, l, activeContext);
+    }
+
+    // 2b. Dedicated Chemicals / Pesticides / Fungicides / Herbicides Handler
+    if (/chemical|chemicals|fungicide|herbicide|weedicide|insecticide|active ingredient|tank mix|ml\/l|g\/l|ರಾಸಾಯನಿಕ|रसायन/i.test(q)) {
+      const wNote = getWeatherContextNote(activeContext?.weather, l);
+      if (l === 'kn') {
+        return `ಪ್ರಮುಖ ಕೃಷಿ ರಾಸಾಯನಿಕ ಔಷಧಗಳ ಹೆಸರು ಮತ್ತು ನಿಖರ ಪ್ರಮಾಣ (Chemicals & Dosage Guide):${wNote}\n\n* (1) ಕೀಟನಾಶಕಗಳು (Insecticides):\n  * **ಕ್ಲೋರಾಂಟ್ರಾನಿಲಿಪ್ರೋಲ್ 18.5% SC (Coragen)**: 0.3 ಮಿ.ಲೀ/ಲೀ — ಕಾಯಿಕೊರಕ ಮತ್ತು ಕಾಂಡಕೊರಕ ಹುಳುಗಳಿಗೆ.\n  * **ಇಮಾಮೆಕ್ಟಿನ್ ಬೆಂಜೊಯೇಟ್ 5% SG**: 0.4 ಗ್ರಾಂ/ಲೀ — ಎಲೆ ತಿನ್ನುವ ಹುಳು ಮತ್ತು ಫಾಲ್ ಆರ್ಮಿ ವರ್ಮ್.\n  * **ಇಮಿಡಾಕ್ಲೋಪ್ರಿಡ್ 17.8% SL**: 0.5 ಮಿ.ಲೀ/ಲೀ ಅಥವಾ **ಥಯಾಮೆಥಾಕ್ಸಮ್ 25% WG**: 0.3 ಗ್ರಾಂ/ಲೀ — ಹೇನು, ಸಸ್ಯಹೇನು ಮತ್ತು ಬಿಳಿನೊಣ.\n\n* (2) ಶಿಲೀಂಧ್ರನಾಶಕಗಳು (Fungicides):\n  * **ಟ್ರೈಸೈಕ್ಲಾಜೋಲ್ 75% WP**: 0.6 ಗ್ರಾಂ/ಲೀ — ಭತ್ತದ ಬೆಂಕಿ ರೋಗ (Blast).\n  * **ಪ್ರೊಪಿಕೊನಜೋಲ್ 25% EC**: 1 ಮಿ.ಲೀ/ಲೀ — ಗೋಧಿ ತುಕ್ಕು ರೋಗ (Rust).\n  * **ಮ್ಯಾಂಕೋಜೆಬ್ 75% WP**: 2.5 ಗ್ರಾಂ/ಲೀ ಅಥವಾ **ಅಜೋಕ್ಸಿಸ್ಟ್ರೋಬಿನ್ + ಡಿಫೆನೊಕೊನಜೋಲ್**: 1 ಮಿ.ಲೀ/ಲೀ — ಎಲೆ ಚುಕ್ಕೆ ಮತ್ತು ಕರಕು ರೋಗ.\n\n* (3) ಕಳೆನಾಶಕಗಳು (Herbicides):\n  * **ಪೆಂಡಿಮೆಥಾಲಿನ್ 30% EC**: 3 ಮಿ.ಲೀ/ಲೀ (ಬಿತ್ತಿದ 48 ಗಂಟೆಯೊಳಗೆ).\n  * ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ (KVK): ಸಿಂಪಡಿಸುವ ಮುನ್ನ ಸುರಕ್ಷತಾ ಕಾಯುವ ಅವಧಿ (PHI) ಮತ್ತು ನಿಖರ ಪ್ರಮಾಣವನ್ನು ಸ್ಥಳೀಯ KVK ಯಿಂದ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.`;
+      }
+      return `Verified Agricultural Chemicals, Active Ingredients & Safe Dosage Guide:${wNote}\n\n* (1) Insecticides (Pests & Borers):\n  * **Chlorantraniliprole 18.5% SC** (e.g., Coragen): **0.3 ml/L** (4.5 ml per 15L tank) — Fruit/Stem/Pod Borers.\n  * **Emamectin Benzoate 5% SG**: **0.4 g/L** (6 g per 15L tank) — Caterpillars & Fall Armyworm.\n  * **Imidacloprid 17.8% SL**: **0.5 ml/L** or **Thiamethoxam 25% WG**: **0.3 g/L** — Aphids, Jassids, Whiteflies, BPH.\n  * **Diafenthiuron 50% WP**: **1 g/L** — Thrips, Mites & Whiteflies in Cotton/Chilli.\n\n* (2) Fungicides (Diseases & Blights):\n  * **Tricyclazole 75% WP**: **0.6 g/L** — Paddy Blast.\n  * **Propiconazole 25% EC**: **1 ml/L** — Wheat Yellow/Brown Rust & Sheath Blight.\n  * **Mancozeb 75% WP**: **2.5 g/L** or **Azoxystrobin 18.2% + Difenoconazole 11.4% SC**: **1 ml/L** — Early/Late Blight & Leaf Spots.\n  * **Carbendazim 50% WP**: **2 g/kg seed** (seed treatment) or **1 g/L** drench — Root Rot & Wilt.\n\n* (3) Herbicides (Weed Control):\n  * **Pendimethalin 30% EC**: **3 ml/L** (Pre-emergence within 48 hours of sowing).\n  * **Atrazine 50% WP**: **2 g/L** — Maize & Sugarcane weeds.\n  * Krishi Vigyan Kendra (KVK) Advisory: Always wear protective gloves/mask, avoid spraying in high wind, and observe the Pre-Harvest Interval (7–14 days) verified by your local KVK.`;
     }
 
     // 3. Best Crops for Season / Weather / Sowing Time
@@ -1764,7 +2085,7 @@
     return `AgriMind Expert Field Advisory for Your Agricultural Query:\n\n* (1) Season & Sowing Months:\n  * Align your cropping pattern with the current agro-climatic season (Rabi season optimal for wheat, mustard, pulses, and winter vegetables).\n  * Maintain appropriate plant-to-plant and row-to-row spacing for optimal sunlight interception and aeration.\n\n* (2) Fertilizers & Nutrients:\n  * Follow a balanced NPK regimen based on soil health card recommendations.\n  * Supplement with Farm Yard Manure (FYM 8–10 tonnes/ha) or Vermicompost to enhance soil organic carbon and moisture retention.\n\n* (3) Pest/Disease Medicine:\n  * Practice Integrated Pest Management (IPM): seed treatment with Trichoderma viride @ 5 g/kg seed.\n  * Deploy yellow sticky traps (10/acre) and pheromone traps for early insect detection.\n  * Krishi Vigyan Kendra (KVK) Advisory: Always consult your nearest Krishi Vigyan Kendra (KVK) for localized pest thresholds and calibrated spraying volumes.\n\n* (4) Typical Market Price Range & Economics:\n  * Ensure harvested produce is dried below 12% moisture and properly cleaned for maximum auction prices in regulated APMC mandis.`;
   }
 
-  function getCropAdvisory(cropKey, q, l) {
+  function getCropAdvisory(cropKey, q, l, ctx) {
     const cropMap = {
       rice: {
         en: `Comprehensive Advisory for Rice / Paddy (धान / ಭತ್ತ):\n\n* (1) Season & Sowing Months:\n  * Kharif Season: Nursery in May–June; Transplanting in June–July.\n  * Rabi/Summer Season: Nursery in Nov–Dec; Transplanting in Dec–Jan.\n  * Soil: Heavy clayey or alluvial loam with high water holding capacity.\n\n* (2) Fertilizers & Nutrients:\n  * NPK 120:60:40 kg/ha + 25 kg/ha Zinc Sulphate.\n  * Nitrogen split: 50% basal + 25% at tillering + 25% at panicle initiation.\n\n* (3) Pest/Disease Medicine:\n  * Blast Disease: Spray Tricyclazole 75% WP @ 0.6 g/L or Azoxystrobin @ 1 ml/L.\n  * Stem Borer: Apply Chlorantraniliprole 0.4% GR @ 4 kg/acre in standing water.\n  * Krishi Vigyan Kendra (KVK) Advisory: Avoid excessive nitrogen which triggers severe blast.\n\n* (4) Typical Market Price Range & Official MSP:\n  * Mandi market rate: ₹2,200 – ₹2,550 / quintal (MSP Common: ₹2,300 / quintal).`,
@@ -1788,14 +2109,23 @@
       }
     };
 
+    const wNote = getWeatherContextNote(ctx?.weather, l);
+    const foundExtra = CROPS_DATA.find(c => c.name.toLowerCase().includes(cropKey));
     if (cropMap[cropKey]) {
-      return (l === 'kn' && cropMap[cropKey].kn) ? cropMap[cropKey].kn : cropMap[cropKey].en;
+      const base = (l === 'kn' && cropMap[cropKey].kn) ? cropMap[cropKey].kn : cropMap[cropKey].en;
+      const weatherLine = foundExtra?.weather ? `\n\n* 🌦️ **Weather & Climate Condition**: ${foundExtra.weather}` : '';
+      const chemLine = foundExtra?.chemicals ? `\n* 🧴 **Key Chemical Names & Dosage**: ${foundExtra.chemicals}` : '';
+      return base + weatherLine + chemLine + wNote;
     }
 
     // Default crop advisory constructed from CROPS_DATA
     const found = CROPS_DATA.find(c => c.name.toLowerCase().includes(cropKey));
     if (found) {
-      return `AgriMind Crop Advisory for ${found.name} (${found.hindi}):\n\n* (1) Season & Sowing Months:\n  * Optimum Season: ${found.season} Season.\n  * Sowing Window: ${found.sowing}.\n  * Soil Requirement: ${found.soil}.\n\n* (2) Fertilizers & Nutrients:\n  * Recommended Dosage: ${found.npk}.\n  * Incorporate 8–10 tonnes/ha Farm Yard Manure (FYM) during land preparation.\n\n* (3) Pest/Disease Medicine:\n  * Key Vulnerabilities: ${found.diseases}.\n  * Spray recommended fungicides or insecticides at early threshold.\n  * Krishi Vigyan Kendra (KVK) Advisory: Always verify localized chemical dosage with your nearest Krishi Vigyan Kendra.\n\n* (4) Typical Market Price Range & Economics:\n  * Mandi Market Price / MSP: ${found.price}.`;
+      return `AgriMind Crop Advisory for ${found.name} (${found.hindi}):${wNote}
+
+* 🌦️ **Weather & Climate Condition**:
+  * ${found.weather || 'Optimal tropical/sub-tropical Indian field conditions.'}\n\n* (1) Season & Sowing Months:\n  * Optimum Season: ${found.season} Season.\n  * Sowing Window: ${found.sowing}.\n  * Soil Requirement: ${found.soil}.\n\n* (2) Fertilizers & Nutrients:\n  * Recommended Dosage: ${found.npk}.\n  * Incorporate 8–10 tonnes/ha Farm Yard Manure (FYM) during land preparation.\n\n* (3) Pest/Disease Medicine:\n  * Key Vulnerabilities: ${found.diseases}.
+  * 🧴 **Recommended Chemicals & Dosage**: ${found.chemicals || 'Consult local KVK for exact chemical formulation.'}\n  * Spray recommended fungicides or insecticides at early threshold.\n  * Krishi Vigyan Kendra (KVK) Advisory: Always verify localized chemical dosage with your nearest Krishi Vigyan Kendra.\n\n* (4) Typical Market Price Range & Economics:\n  * Mandi Market Price / MSP: ${found.price}.`;
     }
 
     return getAgriculturalAdvisory(q, activeContext, l);
@@ -1808,10 +2138,11 @@
 
     const chatContainer = document.getElementById('chat-messages');
     let contextLabel = '';
-    if (activeContext.season || activeContext.soil) {
+    if (activeContext.season || activeContext.soil || activeContext.weather) {
       const parts = [];
       if (activeContext.season) parts.push(`${activeContext.season} Season`);
       if (activeContext.soil) parts.push(`${activeContext.soil} Soil`);
+      if (activeContext.weather) parts.push(`${activeContext.weather}`);
       contextLabel = `<div class="context-tag">🏷️ ${parts.join(' • ')}</div><br>`;
     }
 
@@ -1834,7 +2165,7 @@
     scrollToBottom(true);
 
     const BASE_SYSTEM_INSTRUCTION =
-      'You are AgriMind, a standalone agricultural expert for Indian farming. Answer ONLY questions related to agriculture, crops, seasonal weather suitability, planting months, soil types, fertilizers, crop medicines/pesticides, irrigation, and typical Indian market (mandi) price ranges in ₹ per quintal. Politely refuse any non-farming questions. Structure every answer clearly with short bullet points covering: (1) Season & Sowing Months, (2) Fertilizers & Nutrients, (3) Pest/Disease Medicine (with a reminder to verify exact dosage at a local Krishi Vigyan Kendra), and (4) Typical Market Price Range. Do not ask for or collect personal user information.';
+      'You are AgriMind, a dedicated AI agricultural expert for Indian farmers. STRICT RULE: Answer ONLY farming and agriculture-related questions (crops, crop weather & climate conditions, soil, NPK fertilizers, exact chemical/pesticide/fungicide/herbicide names & dosages in ml/L or g/L, irrigation, livestock/dairy, government schemes like PM-KISAN/PMFBY, and Indian mandi prices/MSP in ₹/quintal). If the user asks ANYTHING unrelated to farming (movies, sports, coding, politics, jokes, general chat), politely refuse and tell them to ask only farming-related questions. For farming questions, give a thorough, practical answer with clear bullet points covering: (1) Weather & Climate Conditions (temp °C, rainfall, humidity/frost risk), (2) Season & Sowing Months, (3) Fertilizers & Nutrients (NPK), (4) Recommended Chemicals & Safe Dosage (exact active chemical names + ml/L or g/L + KVK verification reminder), and (5) Typical Market Price & MSP. Remember prior turns in this conversation for follow-up questions. Never ask for personal user info.';
 
     const LANG_MAP = {
       kn: { name: 'Kannada', native: 'ಕನ್ನಡ' },
@@ -1859,15 +2190,17 @@
       const contextParts = [];
       if (activeContext?.season) contextParts.push(`Season: ${activeContext.season}`);
       if (activeContext?.soil) contextParts.push(`Soil Type: ${activeContext.soil}`);
+      if (activeContext?.weather) contextParts.push(`Current Weather Condition: ${activeContext.weather}`);
       if (lang !== 'en') contextParts.push(`Response Language: ${langData.name} (${langData.native})`);
 
       if (contextParts.length > 0) {
         fullPrompt = `[Context: ${contextParts.join(' | ')}]\n\nFarmer Query: ${promptText.trim()}`;
       }
 
+      const recentHistory = chatHistory.slice(-8);
       const payload = {
         systemInstruction: { parts: [{ text: finalSystemInstruction }] },
-        contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+        contents: [...recentHistory, { role: 'user', parts: [{ text: fullPrompt }] }],
         generationConfig: {
           temperature: 0.3,
           topP: 0.9,
@@ -1903,9 +2236,14 @@
     try {
       let replyText = '';
       
+      // Fast farming-only guardrail check
+      if (isNonFarmingQuery(text.toLowerCase().trim())) {
+        replyText = getNonFarmingRedirect(currentLang);
+      }
+
       // If running on local dev server, try local express endpoint
       const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      if (isLocalhost) {
+      if (!replyText && isLocalhost) {
         try {
           const ctrl = new AbortController();
           const t = setTimeout(() => ctrl.abort(), 2500);
@@ -1937,6 +2275,10 @@
 
       if (loadingBanner) loadingBanner.classList.remove('active');
       if (sendBtn) sendBtn.disabled = false;
+
+      chatHistory.push({ role: 'user', parts: [{ text }] });
+      chatHistory.push({ role: 'model', parts: [{ text: replyText }] });
+      if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
 
       const replyHtml = `
         <div class="chat-row ai">
@@ -2017,7 +2359,9 @@
         <div class="crop-meta"><strong>📅 Sowing:</strong> ${c.sowing}</div>
         <div class="crop-meta"><strong>🌾 Soil:</strong> ${c.soil}</div>
         <div class="crop-meta"><strong>🧪 NPK Schedule:</strong> ${c.npk}</div>
+        <div class="crop-meta"><strong>🌦️ Weather Condition:</strong> ${c.weather || '20°C–32°C Indian field conditions'}</div>
         <div class="crop-meta"><strong>🛡️ Common Diseases:</strong> ${c.diseases}</div>
+        <div class="crop-meta"><strong>🧴 Key Chemicals:</strong> ${c.chemicals || 'Verify dosage with local KVK'}</div>
         <div class="crop-price-tag">💰 Mandi Price / MSP: ${c.price}</div>
         <button class="ask-ai-crop-btn" onclick="askAiAboutCrop('${encodeURIComponent(c.prompt)}', '${c.season}')">
           ✨ ${t.askAi} ${c.name.split('/')[0].trim()}
